@@ -1,6 +1,15 @@
 #include <Arduino.h>
 #include <WiFi.h>
+#include <WebServer.h>
+
 #include "secrets.h"
+
+WebServer server(80);
+
+void mainPage()
+{
+  server.send(200, "text/plain", "hi");
+}
 
 bool validInput(String data)
 {
@@ -57,10 +66,13 @@ void setup()
   }
   Serial.println("IP address: ");
   Serial.println(WiFi.localIP());
+  server.on("/", mainPage);
+  server.begin();
 }
 
 void loop()
 {
+  server.handleClient();
   if (Serial.available())
   {
     String data = Serial.readStringUntil('\n');
