@@ -2,6 +2,7 @@
 
 static int budget = 100000;
 static int remaining = 100000;
+static Preferences prefs;
 
 int needleValue(int remaining, int budget)
 {
@@ -16,5 +17,13 @@ int needleValue(int remaining, int budget)
 void spend(int amount)
 {
     remaining -= amount;
+    prefs.putInt("remaining", remaining);
+    dacWrite(25, needleValue(remaining, budget));
+}
+
+void startBudget()
+{
+    prefs.begin("budget", false);
+    remaining = prefs.getInt("remaining", 100000);
     dacWrite(25, needleValue(remaining, budget));
 }

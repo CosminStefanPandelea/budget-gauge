@@ -4,10 +4,12 @@
 #include "web.h"
 #include "secrets.h"
 #include "validation.h"
+#include "budget.h"
 
 void setup()
 {
   Serial.begin(115200);
+  startBudget();
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   while (WiFi.status() != WL_CONNECTED)
   {

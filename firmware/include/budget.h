@@ -1,6 +1,8 @@
 #pragma once
 
 #include <Arduino.h>
+#include <Preferences.h>
 
 int needleValue(int remaining, int budget);
 void spend(int amount);
+void startBudget();
