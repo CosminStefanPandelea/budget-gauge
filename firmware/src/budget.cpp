@@ -1,0 +1,20 @@
+#include "budget.h"
+
+static int budget = 100000;
+static int remaining = 100000;
+
+int needleValue(int remaining, int budget)
+{
+    if (remaining <= 0 || budget == 0)
+    {
+        return 0;
+    }
+
+    return double(remaining) / budget * 255;
+}
+
+void spend(int amount)
+{
+    remaining -= amount;
+    dacWrite(25, needleValue(remaining, budget));
+}

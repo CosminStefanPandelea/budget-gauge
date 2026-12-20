@@ -1,6 +1,8 @@
 #include <WebServer.h>
 #include "web.h"
 #include "validation.h"
+#include "budget.h"
+#include "money.h"
 
 WebServer server(80);
 
@@ -32,6 +34,7 @@ void addExpense()
     String data = server.arg("amount");
     if (validInput(data))
     {
+        spend(toBani(data));
         server.send(200, "text/plain", "Amount added: " + data);
     }
     else
