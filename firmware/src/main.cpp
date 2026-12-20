@@ -1,4 +1,6 @@
 #include <Arduino.h>
+#include <WiFi.h>
+#include "secrets.h"
 
 bool validInput(String data)
 {
@@ -47,7 +49,14 @@ bool validInput(String data)
 void setup()
 {
   Serial.begin(115200);
-  Serial.println(validInput(""));
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  while (WiFi.status() != WL_CONNECTED)
+  {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println("IP address: ");
+  Serial.println(WiFi.localIP());
 }
 
 void loop()
