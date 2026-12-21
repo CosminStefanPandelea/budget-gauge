@@ -2,7 +2,7 @@
 
 ## Prima problema: interfata de vorbire dintre laptop si placa
 
-- am ales extneisa PlatformIO datorita nivelului de comoditate oferit de o platforma utlizata des
+- am ales extensia PlatformIO datorita nivelului de comoditate oferit de o platforma utlizata des
 - alte variante ar fi: Arduino IDE si ESP-IDF, dar nu le-am incercat personal asa ca am decis sa raman cu VS Code
 
 ## Problema driverului
@@ -12,7 +12,7 @@
 
 ## Jurnal
 
-- Pentru jurmal am ales un fisier Markdown pentru usurinta de a scrie repede o idee noua in aceeasi interfata de lucru, dar si pentru usurinta de a il pune pe github
+- Pentru jurnal am ales un fisier Markdown pentru usurinta de a scrie repede o idee noua in aceeasi interfata de lucru, dar si pentru usurinta de a il pune pe github
 
   ## Upload Speed
   - La prima testare a ledului GPIO 2 VS Code imi da eroare ("ERROR: A fatal error occurred: Failed to start stub flasher. There was no response.")
@@ -66,3 +66,52 @@
 - Alternative: sa ma rezum la numere intregi (insa majoritatea tranzactiilor au numere zecimale)
 - De ce: am ales un format care imi respinge orice greseala de typing cu alte caractere de cat cele care le folosesc, insa asta nu ma opreste din a introduce un numar gresit
 - Ce pierd: am sansa sa introduc numerele gresit (ex: in loc de 45,50 sa introduc 455,0)
+
+## Decizie: Introducerea sumelor
+
+- ce am ales: introduc sumele manual, seara, de pe telefon
+- alternative: automatizarea prin extrase de cont
+- De ce: am ales varianta cea mai usor de implementat pentru versiunea 1 a proiectului
+- Ce pierd: am sansa sa uit sa introduc tranzactiile
+
+## Decizie: Structura repository-ului (monorepo)
+
+- ce am ales: un singur repo, cu folderele docs si firmware
+- alternative: cate un repo pentru fiecare parte (firmware si backend)
+- De ce: Vreau sa implementez si un backend, iar o schimbare care modifica atat firmware-ul cat si backend se poate face cu un singur commit. In plus, este mult mai usor de vizualizat intreg proiectul
+- Ce pierd: Nu pot avea vizibilitate separata pentru backend
+
+## Decizie: Reprezentarea sumelor in memorie
+
+- ce am ales: am ales sa stochez numerele cu zecimale ca numar intreg (ex: 45,50 = 4550)
+- alternative: stocarea ca numar zecimal(double)
+- De ce: la operatiile double se pierde precizie. Infima intr-adevar, insa se aduna cu fiecare tranzactie
+- Ce pierd: trebuie sa imi fac propriile functii de conversie a numarului
+
+## Decizie: Buget lunar fix, independent de venit
+
+- ce am ales: bugetul il setez eu, la inceput de luna
+- alternative: bugetul creste cu fiecare venit
+- De ce: vreau sa stabilesc exact cat cheltui, astfel sa pot si economisi lunar
+- Ce pierd: dispozitivul nu stie raportul intre cat cheltui si cat castig
+
+## Decizie: Comunicarea telefonului cu ESP32 in retea locala
+
+- ce am ales: sa folosesc acelasi Wi-Fi pentru a comunica cu placa
+- alternative: server pe internet (backend)/ placa creeaza propriul Wi-Fi
+- De ce: nu am nevoie de backend ca sa am ceva care merge
+- Ce pierd: pot sa comunic doar cat timp sunt conectat pe acelasi Wi-Fi
+
+## Decizie: Tratarea depasirii bugetului
+
+- ce am ales: plata se accepta, acul ramane pe 0. Restul devine negativ
+- alternative: sa il opresc la 0/ plata refuzata
+- De ce: Cu varianta aleasa pot afla cat am depasit
+- Ce pierd: Vizibilitatea. Astfel ca pe ac nu deosebesc bugetul terminat de bugetul depasit
+
+## Problema: Caractere corupte in Serial Monitor
+
+- ce am vazut: uneori, la inceputul unui raspuns de la placa, apar caractere ciudate in locul primelor litere, exact 64 de caractere
+- cauza: necunoscuta
+- ce am aflat: 64 de octeti este marimea maxima a unui pachet USB, deci suspectez drumul: cablu - port - CP2102
+- solutia: cand reapare, schimb pe rand cablul, apoi portul
