@@ -25,5 +25,15 @@ void startBudget()
 {
     prefs.begin("budget", false);
     remaining = prefs.getInt("remaining", 100000);
+    budget = prefs.getInt("budget", 100000);
+    dacWrite(25, needleValue(remaining, budget));
+}
+
+void setBudget(int amount)
+{
+    remaining = amount;
+    budget = amount;
+    prefs.putInt("remaining", amount);
+    prefs.putInt("budget", amount);
     dacWrite(25, needleValue(remaining, budget));
 }
