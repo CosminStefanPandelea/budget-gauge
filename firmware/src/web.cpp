@@ -20,6 +20,7 @@ void mainPage()
 
 void startWeb()
 {
+    MDNS.begin("budget");
     server.on("/", mainPage);
     server.begin();
     server.on("/expense", HTTP_POST, addExpense);
@@ -37,7 +38,8 @@ void addExpense()
     if (validInput(data))
     {
         spend(toBani(data));
-        server.send(200, "text/plain", "Amount added: " + data);
+        server.sendHeader("Location", "/");
+        server.send(303);
     }
     else
     {
@@ -51,7 +53,8 @@ void addBudget()
     if (validInput(data))
     {
         setBudget(toBani(data));
-        server.send(200, "text/plain", "Budget set: " + data);
+        server.sendHeader("Location", "/");
+        server.send(303);
     }
     else
     {
