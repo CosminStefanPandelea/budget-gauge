@@ -37,3 +37,12 @@ void setBudget(int amount)
     prefs.putInt("budget", amount);
     dacWrite(25, needleValue(remaining, budget));
 }
+
+int getRemaining()
+{
+    return remaining;
+}
+int getBudget()
+{
+    return budget;
+}

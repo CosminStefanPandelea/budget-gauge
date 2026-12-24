@@ -29,3 +29,31 @@ int toBani(String data)
     }
     return num;
 }
+
+String toLei(int bani)
+{
+    bool negativ = 0;
+    if (bani < 0)
+    {
+        bani = -bani;
+        negativ = true;
+    }
+
+    int lei = bani / 100;
+    int rest = bani % 100;
+    String text = String(lei) + ",";
+
+    if (rest < 10)
+    {
+        text += "0";
+    }
+
+    text += String(rest);
+
+    if (negativ)
+    {
+        text = "-" + text;
+    }
+
+    return text;
+}

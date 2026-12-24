@@ -8,19 +8,14 @@ WebServer server(80);
 
 void mainPage()
 {
-    server.send(200, "text/html", R"(
-    <h1> Budget gauge</h1>
-
-    <form action="/expense" method="post">
-    <input name="amount">
-    <button>Add expense</button>
-    </form>
-
-        <form action="/budget" method="post">
-    <input name="amount">
-    <button>Set budget</button>
-    </form>
-    )");
+    String page = R"(<h1> Budget gauge</h1><p>Remaining: )";
+    page += toLei(getRemaining());
+    page += R"( lei</p><p>Budget: )" + toLei(getBudget());
+    page += R"( lei</p>
+    <form action="/expense" method="post"><input name="amount"><button>Add expense</button></form>
+    <form action="/budget" method="post"><input name="amount"><button>Set budget</button></form>
+    )";
+    server.send(200, "text/html", page);
 }
 
 void startWeb()
