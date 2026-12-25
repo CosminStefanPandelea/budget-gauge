@@ -1,6 +1,12 @@
+
+
+
+
 # Budget Gauge
 
 A desk gadget with an analog needle that shows how much of my monthly budget is left.
+
+https://github.com/user-attachments/assets/f1cbbbcf-6477-417e-9e1f-65a4dc32c7f7
 
 ## Why
 
