@@ -55,3 +55,24 @@ The meter reaches full scale at 100 µA. With the DAC at 255 (measured 3.23 V), 
 This also gives an indirect estimate of the meter coil resistance: 32.3 - 24.92 - 5.99 ≈ 1.4 kΩ (about 1.2 kΩ from the first reading at 88 µA). The difference is within the meter's ±2.5% accuracy class.
 
 Expected -> real: 25 -> 23 µA, 50 -> 48.5 µA, 75 -> 75 µA, 100 -> 100 µA, all within ±2.5 µA.
+
+## Build & run
+
+1. Wire the parts as shown in [Wiring](#wiring) and connect the ESP32 to your computer with a micro-usb data cable.
+2. Install [VS CODE](https://code.visualstudio.com/) with the [PlatformIO](https://platformio.org/) extension. On windows you may also need the [CP210x USB driver](https://www.silabs.com/software-and-tools/usb-to-uart-bridge-vcp-drivers).
+3. Clone the repository and open the `firmware` folder in VS Code.
+4. Copy `include/secrets.example.h` to `include/secrets.h` and fill in your Wi-Fi name and password. `secrets.h` is ignored by Git, so your password is never committed.
+5. Upload the firmware and open the serial monitor. After connecting to Wi-Fi, the board prints its IP address.
+6. On a phone or laptop on the same Wi-Fi, open that IP address, or `http://budget.local` on devices that support mDNS.
+
+## Design decisions
+
+All the decisions I made and the problems I ran into are documented in my build journal, [docs/jurnal.md](docs/jurnal.md). I wrote it in Romanian while building the project; an English translation, made with the help of AI, is in [docs/journal-en.md](docs/journal-en.md). The Romanian original is the reference.
+
+Among other things, it explains how I chose the format for entering amounts, why amounts are stored as integers in bani (`45,50` -> `4550`), and why the budget is calculated on the ESP32 for now instead of on a backend.
+
+## Roadmap
+
+- [ ] LED bar graph (LM3914) and low-budget warning LED (LM393)
+- [ ] A backend, so I can analyze my expenses in more detail
+- [ ] Entering transactions from anywhere, not only from the same Wi-Fi network

@@ -62,10 +62,10 @@
 
 ## Decizie: Formatul sumelor
 
-- Ce am ales: un data input corect este un numar intreg sau numere zecimale separate printr-un singur caracter: '.' sau ','
+- Ce am ales: un data input corect este un numar intreg sau numere zecimale separate printr-un singur caracter: `.` sau `,`
 - Alternative: sa ma rezum la numere intregi (insa majoritatea tranzactiilor au numere zecimale)
 - De ce: am ales un format care imi respinge orice greseala de typing cu alte caractere de cat cele care le folosesc, insa asta nu ma opreste din a introduce un numar gresit
-- Ce pierd: am sansa sa introduc numerele gresit (ex: in loc de 45,50 sa introduc 455,0)
+- Ce pierd: am sansa sa introduc numerele gresit (ex: in loc de `45,50` sa introduc `455,0`)
 
 ## Decizie: Introducerea sumelor
 
