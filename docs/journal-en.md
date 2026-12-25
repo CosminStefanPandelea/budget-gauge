@@ -1,41 +1,43 @@
-# Journal (English translation)
+# Budget Gauge Journal (English translation)
 
 > English translation of the original Romanian journal, [jurnal.md](jurnal.md), which I wrote while building the project. Translated with the help of an AI tool and checked by me. If the two versions differ, the Romanian original is the reference.
 
-## First problem: the interface between the laptop and the board
+## Decision: Development environment
 
 - I chose the PlatformIO extension because of the convenience of a widely used platform
-- Other options would be Arduino IDE and ESP-IDF, but I haven't tried them personally, so I decided to stay with VS Code
+- Other options would be Arduino IDE and ESP-IDF, but I haven't tried them personally, so I decided to stay with PlatformIO in VS Code.
 
-## Driver problem
+## Problem: Missing driver
 
 - When I connected the ESP32 board, Device Manager showed the CP2102 chip, but the laptop had no driver for it (https://www.silabs.com/software-and-tools/usb-to-uart-bridge-vcp-drivers?tab=downloads)
 - The CP2102 handles the communication between the laptop (USB) and the board (UART)
 
-## Journal
+## Decision: Journal format
 
 - For the journal I chose a Markdown file because it makes it easy to quickly write down a new idea in the same work environment, and easy to put on GitHub
 
-## Upload speed
+## Problem: Upload speed
 
 - On the first test of the GPIO 2 LED, VS Code gave me an error ("ERROR: A fatal error occurred: Failed to start stub flasher. There was no response.")
 - The probable cause is the upload speed, but I don't know whether it comes from the cable or from the CP2102 chip
 - The fix is to set an `upload_speed` in `platformio.ini` to lower the transfer speed, because part of the setup doesn't handle the default speed
-- This is how I learned about baud rate: the number of bits per second that the board and the laptop have agreed to use. It lets us choose the speed at which information is transmitted
+- This is how I learned about baud rate: the number of bits per second that the board and the laptop have agreed to use, which lets us choose the speed at which information is transmitted
 
 ## Microammeter
 
 - I used 3 resistors in series to control the current and not exceed 100 µA, the maximum the meter can show. Without them, the only resistance would have been the coil, the current would have been far above 100 µA and could have burned the coil
-- Besides the 3 resistors, I also used a trimmer to set the exact resistance needed. It was set to maximum first, to avoid any catastrophic failure (fail-safe)
+- Besides the 3 resistors, I also used a trimmer to adjust the resistance. I set it to maximum first, to avoid any catastrophic failure (fail-safe)
 - Problems: while adjusting the trimmer, I realized I had connected the fixed resistors to the trimmer's outer pins, so turning it didn't change the value; I had to use the middle pin instead of an outer one. My breadboard is too small for the ESP32, so I used an extra row of wires to connect it. The microammeter I chose has threaded terminals, which I didn't realize when buying it, so I twisted ordinary wires around the terminals to get the same result
 
 ## Measurements
 
 - DAC GPIO 25 (at 255): 3.23 V
-- Resistors: 9.95 kΩ + 9.96 kΩ + 5.01 kΩ + 10.57 kΩ (trimmer) = 35.5 kΩ
-- Calculated current: 91 µA. The meter showed 88 µA before calibration
+- Resistors: 9.95 kΩ + 9.96 kΩ + 5.01 kΩ + 10.57 kΩ (trimmer at maximum, before calibration) = 35.5 kΩ
+- Calculated current: 91 µA (without the coil resistance). The meter showed 88 µA before calibration
 - After adjusting the trimmer: 100 µA
+- Final trimmer setting: 5.99 kΩ
 - The meter's accuracy is ±2.5 µA (class 2.5, printed on the dial)
+- Meter coil resistance, estimated indirectly: 1.2-1.4 kΩ
 
 ## Linearity test
 
@@ -58,8 +60,8 @@
 
 ## Decision: Where the budget is calculated
 
-- What I chose: the ESP32 keeps the budget and the remaining amount, subtracts payments, adds income and saves everything in flash. After testing, I will move the calculation off the board (backend), and the board will then only receive the finished percentage. This switch will happen when the ESP32 prototype reaches its limits: I want to see how annoying it is that I can't see where the money goes, only the percentage going down, and to notice the need for new features such as reports based on the amounts
-- Alternatives: doing the calculations only on the ESP32, or building the backend from the start so that only the percentage is sent to the board
+- What I chose: the ESP32 keeps the budget and the remaining amount, subtracts payments and saves everything in flash. After testing, I will move the calculation off the board (backend), and the board will then only receive the finished percentage. This switch will happen when the ESP32 prototype reaches its limits: I want to see how annoying it is that I can't see where the money goes, only the percentage going down, and to notice the need for new features such as reports based on the amounts
+- Alternatives: doing the calculations only on the ESP32, without a backend, or building the backend from the start so that only the percentage is sent to the board
 - Why: I want to build a prototype to test as quickly as possible (fail fast) and see what works, what doesn't and what needs to change
 - What I lose: time, since with my choice I will build one thing twice; but it lets me start testing the project much sooner and see how well I get along with this version and what needs to change otherwise
 
@@ -86,7 +88,7 @@
 
 ## Decision: Representing amounts in memory
 
-- What I chose: storing decimal amounts as integers (e.g. 45,50 = 4550)
+- What I chose: I store all amounts as an integer number of bani (e.g. 45,50 = 4550)
 - Alternatives: storing them as decimal numbers (double)
 - Why: double operations lose precision. Very little, admittedly, but it adds up with every transaction
 - What I lose: I have to write my own number conversion functions
@@ -116,5 +118,26 @@
 
 - What I saw: sometimes, at the start of a reply from the board, strange characters replace the first letters, exactly 64 characters
 - Cause: unknown
-- What I found out: 64 bytes is the maximum size of a USB packet, so I suspect the path: cable - port - CP2102
+- What I found out: 64 bytes is the maximum size of a USB packet, so I suspect the path: cable - port - CP2102. The upload failed twice and worked when I retried, on the same port, so the problem is intermittent.
 - Fix: when it happens again, I'll change the cable first, then the port
+
+## Problem: Data lost when disconnected
+
+- What I saw: after unplugging the cable, the remaining amount went back to its initial value in the code, which was the full budget of 1000 lei.
+- Cause: the variables are kept in RAM, which is cleared
+- How I found it: I ran a test: after a 45,50 transaction, I unplugged the cable, plugged it back in and added another transaction of 100. The needle went to 90 instead of ~85, so the board had started again from the full budget of 1000 lei.
+- Fix: `Preferences`, saving the values in flash
+
+## Decision: Setting the budget starts a new month
+
+- What I chose: every time the budget is set, it counts as the start of a new month, so the remaining budget is also reset to the new budget
+- Alternatives: the remaining amount (or the overrun) is added to the new budget
+- Why: it's simpler to follow. If I overspend, I don't want the difference to be taken automatically from next month's budget, because that could confuse me if I'm not paying attention
+- What I lose: changing the budget in the middle of the month erases what I have already spent
+
+## Decision: The board's address on the phone
+
+- What I chose: a fixed name, `budget.local`, on the laptop, for quick and convenient use. On the phone I still need the IP address for now
+- Alternatives: a reservation in the router / a fixed IP set in the code
+- Why: for now it gives the best balance between the time it takes and what I get
+- What I lose: on the phone I have to look up the new IP in the serial monitor every time it changes
